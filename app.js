@@ -10,10 +10,11 @@ const names=['Product studio','Agreements','Approvals','Rights checker','Asset l
 const key='licencestudio1';
 function seed(){
 let L=['Tidal Tales','Happy Hours','Circuit Club','Orbit Kids'].map((ip,i)=>({ip,ref:'AGR-00'+(i+1),owner:['Harbour Press','Sunroom Studio','Apex Sport','Nightfall Media'][i],category:['T-shirts','Sweatshirts, Bags','Outerwear, Headwear','Nightwear'][i],market:'UK, France',channel:'Wholesale, Online',buyer:'North Street, Arcade',start:day(-150),end:day(i===3?65:400),rate:[9,8,12,10][i],mg:[9000,7500,12000,6000][i]}));
-let P=['Great Wave Graphic Tee','Daisy Club Sweatshirt','Trackside Varsity Jacket','All Star Cap','Cherry Market Tote','Space Explorer Pyjamas'].map((name,i)=>({name,sku:['TT-104','HH-203','CC-088','CC-102','HH-207','OK-014'][i],l:[0,1,2,2,1,3][i],owner:['Alex Lane','Mia Chen','Kevin Doyle'][i%3],market:i===3?'Germany':'UK',category:['T-shirts','Sweatshirts','Outerwear','Headwear','Bags','Nightwear'][i],buyer:i%2?'Arcade':'North Street',channel:i%2?'Online':'Wholesale',launch:day(i===5?92:20+i*5),sales:[96000,65000,125000,44000,23500,56000][i],img:i+'.webp',s:[1,2,0,3,1,0][i],g:[1,4,0,2,0,0][i],v:1,fav:i===1,history:[],versions:[]}));
-for(let p of P){for(let j=0;j<p.g;j++)p.history.unshift('v1 · '+gates[j]+' approved · Sample decision DEMO-'+j);if(p.s===1)p.history.unshift('v1 · '+gates[p.g]+' submitted · Sample portal record');if(p.s===3)p.history.unshift('v1 · Sample returned · Adjust embroidery size')}
+let P=['Great Wave Graphic Tee','Daisy Club Sweatshirt','Trackside Varsity Jacket','All Star Cap','Cherry Market Tote','Space Explorer Pyjamas'].map((name,i)=>({name,sku:['TT-104','HH-203','CC-088','CC-102','HH-207','OK-014'][i],l:[0,1,2,2,1,3][i],owner:['Alex Lane','Mia Chen','Jamie Reed'][i%3],market:i===3?'Germany':'UK',category:['T-shirts','Sweatshirts','Outerwear','Headwear','Bags','Nightwear'][i],buyer:i%2?'Arcade':'North Street',channel:i%2?'Online':'Wholesale',launch:day(i===5?92:20+i*5),sales:[96000,65000,125000,44000,23500,56000][i],img:i+'.webp',s:[1,2,0,3,4,0][i],g:[1,4,0,2,4,0][i],v:1,fav:i===1,history:[],versions:[]}));
+for(let p of P){for(let j=0;j<p.g;j++)p.history.unshift('v1 · '+gates[j]+' approved · Sample decision DEMO-'+j);if(p.s===4)p.history.unshift("v1 · Release recorded · Sample decision DEMO-4");if(p.s===1)p.history.unshift('v1 · '+gates[p.g]+' submitted · Sample portal record');if(p.s===3)p.history.unshift('v1 · Sample returned · Adjust embroidery size')}
 return {L,P,events:[]}}
 let db=JSON.parse(localStorage.getItem(key)||'null')||seed(),{P,L}=db;
+for (let p of P) if(p.owner==='Kevin Doyle' && p.v===1 && ['CC-088','OK-014'].includes(p.sku))p.owner='Jamie Reed';
 if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(db));
 let section=0,tab=0,list=false,filter={},timer;
 function popup(title,html){modal.innerHTML=`<div class="row"><h2>${esc(title)}</h2><button aria-label="Close" class="bare" onclick="modal.close()">${icon('close')}</button></div>${html}`;if(!modal.open)modal.showModal();modal.scrollTop=0}
@@ -40,13 +41,13 @@ const heading=(desc,b='')=>`<div class="row"><div><h1>${names[section]}</h1><p>$
 function go(n){section=n;modal.close();nav.classList.remove('show');render();window.scrollTo(0,0)}
 function render(){
 let pending=P.filter(p=>p.s===1).length;
-nav.innerHTML=`<div class="logo"><svg viewBox="0 0 40 40" fill="currentColor">${Array.from({length:6},(_,i)=>`<rect x="16" y="1" width="8" height="38" rx="3" transform="rotate(${i*30} 20 20)"/>`).join('')}</svg>Licence<span style="margin-left:-8px;color:#6543ef">.</span></div>`+names.map((n,i)=>(i===0?'<div class="tiny">WORKSPACE</div>':i===5?'<div class="tiny">INSIGHTS</div>':'')+btn(n+(i===2&&pending?`<span class="num">${pending}</span>`:''),'go('+i+')',['grid','file','check','shield','folder','chart','clock'][i],section===i?'active':'')).join('')+`<div class="bottom">${btn('Help & demo data','help()','help')}<div class="user"><span class="avatar">KD</span><div><b>Kevin Doyle</b><small>Local demo</small></div></div></div>`;
+nav.innerHTML=`<div class="logo"><svg viewBox="0 0 40 40" fill="currentColor">${Array.from({length:6},(_,i)=>`<rect x="16" y="1" width="8" height="38" rx="3" transform="rotate(${i*30} 20 20)"/>`).join('')}</svg>Licence<span style="margin-left:-8px;color:#6543ef">.</span></div>`+names.map((n,i)=>(i===0?'<div class="tiny">WORKSPACE</div>':i===5?'<div class="tiny">INSIGHTS</div>':'')+btn(n+(i===2&&pending?`<span class="num">${pending}</span>`:''),'go('+i+')',['grid','file','check','shield','folder','chart','clock'][i],section===i?'active':'')).join('')+`<div class="bottom">${btn('Help & demo data','help()','help')}<div class="user"><span class="avatar">JR</span><div><b>Jamie Reed</b><small>Local demo</small></div></div></div>`;
 bar.innerHTML=`<button aria-label="Menu" class="bare mobile" onclick="nav.classList.add('show')">${icon('list')}</button><span class="hide muted">Workspace　 / </span><b>${names[section]}</b><button aria-label="Search workspace" class="search" onclick="searchBox()">${icon('search')}<span class="hide">Search workspace</span><kbd>⌘ K</kbd></button><button aria-label="Alerts" class="bare ${P.some(attention)||pending||L.some(a=>a.end<=day(90))?'dot':''}" onclick="alerts()">${icon('bell')}</button>${btn('Demo','help()','','badge c0')}`;
 page.innerHTML=[studio,agreements,approvals,checker,assets,royalties,activity][section]()}
 const matches=[p=>true,p=>p.s===1,p=>p.s>=2&&p.s!==3&&!issues(p).length,attention];
 function preset(i){filter=i?{metric:i}:{};tab=0;go(0)}
 function studio(){
-let cards=P.map((p,i)=>{if((tab===1&&!p.fav)||(tab===2&&norm(p.owner)!=='kevin doyle')||!matches[filter.metric||0](p)||filter.l&&p.l!=filter.l||filter.s&&p.s!=filter.s||filter.market&&norm(p.market)!==norm(filter.market))return '';
+let cards=P.map((p,i)=>{if((tab===1&&!p.fav)||(tab===2&&norm(p.owner)!=='jamie reed')||!matches[filter.metric||0](p)||filter.l&&p.l!=filter.l||filter.s&&p.s!=filter.s||filter.market&&norm(p.market)!==norm(filter.market))return '';
 return `<article class="card" onclick="detail(${i})"><div class="cover">${p.img?`<img src="${p.img}" alt="">`:icon('shirt')}${badge(p)}<button aria-label="Favourite" aria-pressed="${!!p.fav}" class="fav ${p.fav?'on':''}" onclick="event.stopPropagation();P[${i}].fav=!P[${i}].fav;save('Favourites updated')">${icon('star')}</button></div><div class="info"><div class="meta">${esc(L[p.l].ip)}</div><h3><button>${esc(p.name)}</button></h3><p>${esc(p.sku)}　·　${esc(p.category)}　·　${esc(p.market)}</p><div class="foot row"><span class="tools"><span class="avatar c${i%5}">${esc(p.owner.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>${esc(p.owner)}</span><span title="Launch">${icon('date')} ${date(p.launch)}</span></div></div></article>`}).join('');
 let metrics=['Total products','In review','Approved','Need attention'];
 return heading('Manage licensed products from concept to release.',btn('New product','productForm()','plus','primary'))+'<div class="metrics">'+metrics.map((t,i)=>btn(`<span class="tile c${i}">${icon(['layers','clock','check','alert'][i])}</span><span>${t}<strong>${P.filter(matches[i]).length}</strong></span>`,'preset('+i+')','','metric')).join('')+'</div>'+`<div class="row"><div class="tabs">${['All products','Favourites','Assigned to me'].map((t,i)=>btn(t,'tab='+i+';filter={};render()','',tab===i?'sel':'')).join('')}</div><div class="tools">${btn('Filters','filters()','filter')}<div class="switch">${['grid','list'].map((n,i)=>`<button aria-label="${n}" class="${list==i?'sel':''}" onclick="list=${i};render()">${icon(n)}</button>`).join('')}</div></div></div>${Object.values(filter).some(Boolean)?btn((metrics[filter.metric]||'Filtered')+' · Clear','preset(0)','close','bare'):''}<div class="${list?'list':'grid'}">${cards||'<div class="empty">No matching products. '+btn('Show all','preset(0)')+'</div>'}</div>`}
@@ -62,7 +63,7 @@ function hints(init){let f=editor;function update(fill){let a=L[f.elements.l.val
 function invalidate(p){p.versions.unshift({v:p.v,img:p.img,summary:[p.sku,p.name,L[p.l].ref,p.market,p.channel,p.category,p.buyer,p.launch].join(' · ')});p.v++;p.s=0;p.g=0}
 function productForm(i){
 let p=P[i]||{};
-form(P[i]?'Revise product':'New product',field('name','Product name',p.name)+field('sku','SKU',p.sku)+scope(p)+field('owner','Assigned to',p.owner||'Kevin Doyle')+field('sales','Forecast net sales (£)',p.sales||0,'number')+field('img','Artwork (JPEG, PNG or WebP)','','file','accept="image/jpeg,image/png,image/webp"'),'Save product',async (x,f)=>{
+form(P[i]?'Revise product':'New product',field('name','Product name',p.name)+field('sku','SKU',p.sku)+scope(p)+field('owner','Assigned to',p.owner||'Jamie Reed')+field('sales','Forecast net sales (£)',p.sales||0,'number')+field('img','Artwork (JPEG, PNG or WebP)','','file','accept="image/jpeg,image/png,image/webp"'),'Save product',async (x,f)=>{
 if(P.some(z=>z!==p&&norm(z.sku)===norm(x.sku)))throw Error('SKU already exists.');
 if(x.img.size){if(x.img.size>5000000||!['image/png','image/jpeg','image/webp'].includes(x.img.type))throw Error('Use JPEG, PNG or WebP under 5 MB.');
 let b=await createImageBitmap(x.img),c=document.createElement('canvas'),r=Math.min(1,900/Math.max(b.width,b.height));c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);x.img=c.toDataURL('image/webp',.8);b.close();if(!f.isConnected||!modal.open)return}
@@ -100,7 +101,7 @@ save('Terms saved · '+x.ref)
 },'Fictional data only. Separate list entries with commas. All combinations are permitted. Use separate grants for conditional rights. Amending terms resets all linked approvals and releases.')}
 function rows(test){return P.map((p,i)=>test(p)?`<div class="box row"><div class="tools">${pic(p)}<div><b>${esc(p.name)}</b><small>${esc(p.sku)} · v${p.v} · ${gates[p.g]||'Release'} · ${date(p.launch)}</small></div></div><div class="tools">${badge(p)}${btn('Open','detail('+i+')')}</div></div>`:'').join('')}
 function approvals(){return heading('Record external decisions for concept, artwork, sample and packaging in sequence.')+'<br><h3>Awaiting decision or changes</h3>'+(rows(p=>[1,3].includes(p.s))||'<p>No open decisions.</p>')+'<br><h3>Design, release & completed records</h3>'+rows(p=>![1,3].includes(p.s))}
-function checker(){return heading('Compare an order or launch with an agreement before briefing the studio.',btn('Check a proposal','proposal()','shield','primary'))+'<div class="note">Checks exact labels and inclusive dates against one grant. Exclusions, sell-off periods and conditional rights require separate review.</div><h3>Current rights holds</h3>'+(rows(p=>issues(p).length)||'<p>No current holds.</p>')}
+function checker(){return heading('Compare an order or launch with an agreement before briefing the studio.','<div class="actions">'+btn('Check a proposal','proposal()','shield')+btn('Batch order check','batch()','list','primary')+'</div>')+'<div class="note">Checks exact labels and inclusive dates against one grant. Exclusions, sell-off periods and conditional rights require separate review.</div><h3>Current rights holds</h3>'+(rows(p=>issues(p).length)||'<p>No current holds.</p>')}
 function proposal(){form('Check a proposal',scope({})+'<div class="wide" id="answer"></div>','Run check',x=>answer.innerHTML=rights(x),'Tests one combination against the entered terms. Does not assess legal clearance.');hints(true);editor.oninput=()=>answer.innerHTML=''}
 function assets(){return heading('Current artwork and archived previews. Open a product to add or revise artwork.')+'<div class="grid">'+P.map((p,i)=>[p,...p.versions].filter(x=>x.img).map(x=>`<article class="card"><div class="cover">${pic(x,'')}</div><div class="info"><b>${esc(p.name)} · v${x.v}</b><p>${x===p?'Current':'Archived · do not use'}</p><div class="foot row">${btn('View record','detail('+i+')')}<a href="${x.img}" download="preview-v${x.v}.${x.img.startsWith('data:image/png')?'png':'webp'}">Save preview</a></div></div></article>`).join('')).join('')+'</div>'}
 function forecast(){return L.map((a,i)=>{let items=P.filter(p=>p.l==i),valid=items.filter(p=>!issues(p).length),sales=valid.reduce((s,p)=>s+Number(p.sales),0),r=Math.round(sales*a.rate)/100;return [a.ip,a.ref,items.length-valid.length,sales,+a.rate,r,+a.mg,Math.max(0,a.mg-r)]})}
@@ -118,4 +119,31 @@ function resetDemo(){if(confirm('Permanently remove your local changes and resto
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();searchBox()}if(e.key==='Escape')nav.classList.remove('show')});
 document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target))nav.classList.remove('show')});
 window.addEventListener('focus',render);render();
+
+
+const columns=['SKU','Version','Category','Territory','Channel','Retailer','ShipDate'];
+function sampleOrders(){return [columns,...P.map(p=>[p.sku,p.v,p.category,p.market,p.channel,p.buyer,p.launch])].map(x=>x.join('\t')).join('\n')}
+function orderResults(data){
+let lines=data.replace(/\r/g,'').split('\n').filter(s=>s.trim());
+if(lines.length<2||lines.length>501||lines.shift().trim()!==columns.join('\t'))throw Error('Paste the template header followed by 1–500 tab-separated rows.');
+return lines.map((line,i)=>{
+let cells=line.split('\t').map(s=>s.trim()),[sku,version,category,market,channel,buyer,ship]=cells,p=P.find(p=>norm(p.sku)===norm(sku)),bad=[];
+if(cells.length!==7||cells.some(v=>!v))bad.push('Missing or extra fields');
+if(!ship||!/^\d{4}-\d{2}-\d{2}$/.test(ship)||isNaN(Date.parse(ship))||new Date(ship).toISOString().slice(0,10)!==ship)bad.push('Invalid date');
+if(!p)bad.push('Unknown SKU');
+if(!bad.length){
+bad.push(...issues(p));
+if(String(p.v)!==version)bad.push('Version mismatch');
+for(let [k,v] of Object.entries({category,market,channel,buyer}))if(norm(p[k])!==norm(v))bad.push(dims[k]+' differs from product');
+if(ship<day()||ship<p.launch||ship>L[p.l].end)bad.push('Ship date outside current launch-to-expiry window');
+if(!p.img||p.g!==4||p.s!==4)bad.push('Release not recorded')}
+return [i+1,...columns.map((_,j)=>cells[j]||''),p?L[p.l].ref:'',bad.length?'Hold':'Matches',bad.join(' / ')]})}
+function batch(){
+popup('Batch order check',`<p>Paste up to 500 sample rows from a spreadsheet with the header shown. Use tabs between fields and YYYY-MM-DD dates. The sample below uses your current products.</p><div class="note">Matches require the exact released version and sales context, active rights and shipment from launch through expiry. Results are a snapshot. Orders are never sent or saved.</div><label>Order lines<textarea id="sheet" rows="7" wrap="off" maxlength="500000">${esc(sampleOrders())}</textarea></label><br>${btn('Check order lines','inspectBatch()','shield','primary')}<div id="batchResults"></div>`);sheet.oninput=()=>batchResults.innerHTML=''}
+function inspectBatch(){
+try{
+let rows=orderResults(sheet.value),count=rows.filter(r=>r[9]==='Hold').length;
+batchResults.innerHTML=`<hr><div class="row"><b>${rows.length-count} match · ${count} held</b><button id="exportBatch">Export results CSV</button></div>`+rows.map(([n,sku,v,,,,,,,s,why])=>`<div class="note ${why?'warn':''}"><b>${n}. ${esc(sku)} · v${esc(v)} · ${s}</b><br>${esc(why)}</div>`).join('');
+let checkTime=new Date().toISOString();exportBatch.onclick=()=>download('order-check.csv',[['Line',...columns,'Agreement','Result','Reasons','Checked UTC'],...rows.map(r=>[...r,checkTime])].map(row=>row.map(x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+}catch(e){batchResults.textContent=e.message}}
 
